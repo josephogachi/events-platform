@@ -21,7 +21,7 @@ export default async function EditEvent({ params, searchParams }: { params: Prom
   const details = event.content as Details;
   const local = event.startsAt ? new Date(event.startsAt.getTime() + 3 * 3600_000).toISOString().slice(0, 16) : "";
 
-   return (
+  return (
     <main className="mx-auto max-w-xl space-y-4 p-6">
       <Link className="underline" href="/dashboard">Back to my events</Link>
       {saved && <p role="status" className="text-emerald-700">Saved.</p>}
@@ -34,6 +34,5 @@ export default async function EditEvent({ params, searchParams }: { params: Prom
         <button className="w-full rounded bg-emerald-700 p-3 text-white">Save</button>
       </form>
     </main>
-  );
   );
 }
