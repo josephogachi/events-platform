@@ -26,6 +26,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
         {mine.map((e) => (
           <li key={e.id} className="rounded border p-3">
             {e.title} · <a className="underline" href={`${protocol}://${e.subdomain}.${root}`}>{e.subdomain}.{root}</a>
+                        {" · "}<a className="underline" href={`/dashboard/events/${e.id}`}>Edit</a>
           </li>
         ))}
         {mine.length === 0 && <li>No events yet.</li>}
