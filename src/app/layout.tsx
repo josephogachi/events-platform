@@ -6,7 +6,10 @@ export const metadata: Metadata = { title: "Events platform", description: "Even
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en">
-      <body>{children}</body>
+      <body>
+        <link rel="stylesheet" precedence="default" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600&family=Fraunces:opsz,wght@9..144,500&display=swap" />
+        {children}
+      </body>
     </html>
   );
 }
