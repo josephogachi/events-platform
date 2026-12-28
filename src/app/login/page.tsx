@@ -23,7 +23,15 @@ export default async function Login({ searchParams }: { searchParams: Promise<{ 
           <input className="field" name="password" type="password" placeholder="Password" required />
           <button className="btn">Sign in</button>
         </form>
-      
+        <details className="mt-8">
+          <summary className="cursor-pointer font-semibold text-(--berry)">New here? Create an account</summary>
+          <form action={signUp} className="mt-4 space-y-3">
+            <input className="field" name="name" placeholder="Your name" required />
+            <input className="field" name="email" type="email" placeholder="Email" required />
+            <input className="field" name="password" type="password" placeholder="Password (8+ characters)" minLength={8} required />
+            <button className="btn">Create account</button>
+          </form>
+        </details>
       </section>
     </main>
   );
