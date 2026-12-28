@@ -33,6 +33,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
                 <div className="mt-4 flex gap-6 font-semibold">
                   <Link href={`/dashboard/events/${e.id}`}>Edit details</Link>
                                     <Link href={`/dashboard/events/${e.id}/guests`}>Guests</Link>
+                                                      <Link href={`/dashboard/events/${e.id}/money`}>Contributions</Link>
                   <a className="text-(--leaf)" href={`${protocol}://${e.subdomain}.${root}`}>View page</a>
                 </div>
               </li>
