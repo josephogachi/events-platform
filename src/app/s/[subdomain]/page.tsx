@@ -1,15 +1,19 @@
 import { and, eq } from "drizzle-orm";
 import { notFound } from "next/navigation";
 import { db } from "@/db";
-import { events } from "@/db/schema";
+import { events, guests } from "@/db/schema";
 import { looks, type Details } from "@/lib/templates";
+import { rsvp } from "@/server/guest-actions";
 
 export const instant = false;
 
-export default async function EventPage({ params }: { params: Promise<{ subdomain: string }> }) {
+export default async function EventPage({ params, searchParams }: { params: Promise<{ subdomain: string }>; searchParams: Promise<{ g?: string }> }) {
   const { subdomain } = await params;
   const [event] = await db.select().from(events).where(and(eq(events.subdomain, subdomain), eq(events.status, "live")));
   if (!event) notFound();
+
+  const { g } = await searchParams;
+  const [guest] = g ? await db.select().from(guests).where(and(eq(guests.token, g), eq(guests.eventId, event.id))) : [];
 
   const look = looks[event.type];
   const details = event.content as Details;
@@ -30,6 +34,16 @@ export default async function EventPage({ params }: { params: Promise<{ subdomai
         )}
         {details.message && <p className="mt-8 whitespace-pre-line text-lg leading-relaxed">{details.message}</p>}
         {details.mapUrl && <a className="btn mt-10 inline-block max-w-xs" href={details.mapUrl}>Get directions</a>}
+
+        {guest && (
+          <form action={rsvp.bind(null, guest.token)} className="mx-auto mt-12 max-w-sm space-y-3">
+            <h2 className="display text-2xl">{guest.name}, will you join us?</h2>
+            {guest.rsvp !== "pending" && <p role="status">Your reply: {guest.rsvp === "yes" ? `coming (${guest.partySize})` : "not coming"}. You can change it.</p>}
+            <label className="block">How many people?<input className="field" type="number" name="partySize" min={1} max={10} defaultValue={guest.partySize} /></label>
+            <button className="btn" name="answer" value="yes">Yes, I will attend</button>
+            <button className="underline" name="answer" value="no">Sorry, I cannot attend</button>
+          </form>
+        )}
       </div>
       <div className="pindo" />
     </main>
