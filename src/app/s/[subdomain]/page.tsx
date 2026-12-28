@@ -1,10 +1,10 @@
 import { and, eq } from "drizzle-orm";
 import { notFound } from "next/navigation";
+import { Contribute } from "@/components/contribute";
 import { db } from "@/db";
 import { events, guests } from "@/db/schema";
 import { looks, type Details } from "@/lib/templates";
 import { rsvp } from "@/server/guest-actions";
-import { Contribute } from "@/components/contribute";
 
 export const instant = false;
 
@@ -23,7 +23,6 @@ export default async function EventPage({ params, searchParams }: { params: Prom
 
   return (
     <main className={`flex min-h-screen flex-col text-center ${funeral ? "memorial" : ""}`}>
-              <Contribute eventId={event.id} />
       <div className="pindo" />
       <div className="mx-auto w-full max-w-2xl flex-1 px-6 py-16">
         <p className="text-lg">{look.intro}</p>
@@ -36,7 +35,7 @@ export default async function EventPage({ params, searchParams }: { params: Prom
         )}
         {details.message && <p className="mt-8 whitespace-pre-line text-lg leading-relaxed">{details.message}</p>}
         {details.mapUrl && <a className="btn mt-10 inline-block max-w-xs" href={details.mapUrl}>Get directions</a>}
-                <p className="mt-6"><a className="underline" href={guest ? `/card?g=${guest.token}` : "/card"} download>Download invitation card</a></p>
+        <p className="mt-6"><a className="underline" href={guest ? `/card?g=${guest.token}` : "/card"} download>Download invitation card</a></p>
 
         {guest && (
           <form action={rsvp.bind(null, guest.token)} className="mx-auto mt-12 max-w-sm space-y-3">
@@ -47,6 +46,8 @@ export default async function EventPage({ params, searchParams }: { params: Prom
             <button className="underline" name="answer" value="no">Sorry, I cannot attend</button>
           </form>
         )}
+
+        <Contribute eventId={event.id} />
       </div>
       <div className="pindo" />
     </main>
