@@ -8,6 +8,13 @@
       "when": 1797950814295,
       "tag": "0000_sweet_mathemanic",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1798464423867,
+      "tag": "0001_little_vanisher",
+      "breakpoints": true
     }
   ]
 }
