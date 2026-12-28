@@ -33,6 +33,6 @@ export default async function EditEvent({ params, searchParams }: { params: Prom
         <textarea className={input} name="message" rows={5} placeholder="Message to guests" defaultValue={details.message} />
         <button className="w-full rounded bg-emerald-700 p-3 text-white">Save</button>
       </form>
-    </main>git 
+    </main>
   );
 }
