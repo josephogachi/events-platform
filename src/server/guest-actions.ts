@@ -17,6 +17,14 @@ export async function addGuest(eventId: string, form: FormData) {
   refresh();
 }
 
+export async function removeGuest(eventId: string, guestId: string) {
+  const user = await requireUser();
+  const [event] = await db.select().from(events).where(and(eq(events.id, eventId), eq(events.ownerId, user.id)));
+  if (!event) return;
+  await db.delete(guests).where(and(eq(guests.id, guestId), eq(guests.eventId, eventId)));
+  refresh();
+}
+
 export async function rsvp(token: string, form: FormData) {
   const answer = form.get("answer") === "yes" ? "yes" : "no";
   const partySize = Math.min(Math.max(Math.trunc(Number(form.get("partySize"))) || 1, 1), 10);
