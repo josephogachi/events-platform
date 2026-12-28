@@ -35,5 +35,5 @@ export default async function EditEvent({ params, searchParams }: { params: Prom
       </form>
     </main>
   );
-
+  );
 }
