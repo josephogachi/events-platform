@@ -20,6 +20,19 @@ export default async function EditEvent({ params, searchParams }: { params: Prom
 
   const details = event.content as Details;
   const local = event.startsAt ? new Date(event.startsAt.getTime() + 3 * 3600_000).toISOString().slice(0, 16) : "";
-
+  return (
+    <main className="mx-auto max-w-xl space-y-4 p-6">
+      <Link className="underline" href="/dashboard">Back to my events</Link>
+      {saved && <p role="status" className="text-emerald-700">Saved.</p>}
+      <form action={updateEvent.bind(null, event.id)} className="space-y-3">
+        <input className={input} name="title" defaultValue={event.title} required />
+        <label className="block">Date and time<input className={input} type="datetime-local" name="startsAt" defaultValue={local} /></label>
+        <input className={input} name="venue" placeholder="Venue" defaultValue={details.venue} />
+        <input className={input} name="mapUrl" type="url" placeholder="Google Maps link (https://...)" defaultValue={details.mapUrl} />
+        <textarea className={input} name="message" rows={5} placeholder="Message to guests" defaultValue={details.message} />
+        <button className="w-full rounded bg-emerald-700 p-3 text-white">Save</button>
+      </form>
+    </main>
+  );
 
 }
