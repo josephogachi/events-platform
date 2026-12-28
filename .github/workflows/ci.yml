@@ -10,4 +10,4 @@ jobs:
       - run: npm ci
       - run: npm run lint
       - run: npm run build
-        env: { DATABASE_URL: "postgres://x:x@localhost:5432/x" }
+                env: { DATABASE_URL: "postgres://x:x@localhost:5432/x", BETTER_AUTH_SECRET: "ci-only-secret-not-used-in-production-000" }
