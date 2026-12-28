@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { db } from "@/db";
 import { events, guests } from "@/db/schema";
 import { requireUser } from "@/lib/auth";
-import { addGuest } from "@/server/guest-actions";
+import { addGuest, removeGuest } from "@/server/guest-actions";
 
 export const instant = false;
 
@@ -44,6 +44,7 @@ export default async function Guests({ params }: { params: Promise<{ id: string 
               <span className="flex gap-4">
                 <a className="underline" href={link}>Guest link</a>
                 <a className="font-semibold text-(--leaf)" href={`https://wa.me/${number}?text=${text}`} target="_blank" rel="noreferrer">Send on WhatsApp</a>
+                <form action={removeGuest.bind(null, event.id, g.id)}><button className="text-red-700 underline">Remove</button></form>
               </span>
             </li>
           );
