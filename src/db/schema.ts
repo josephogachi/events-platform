@@ -4,7 +4,7 @@ const id = () => uuid().primaryKey().defaultRandom();
 const at = () => timestamp({ withTimezone: true });
 const stamps = { createdAt: at().notNull().defaultNow(), updatedAt: at().notNull().defaultNow().$onUpdate(() => new Date()) };
 
-export const users = table("users", { id: id(), name: text().notNull(), phone: text().unique(), email: text().unique(), locale: text().notNull().default("en"), staffRole: text(), ...stamps });
+export const users = table("users", { id: id(), name: text().notNull(), phone: text().unique(), email: text().notNull().unique(), emailVerified: boolean().notNull().default(false), image: text(), locale: text().notNull().default("en"), staffRole: text(), ...stamps });
 
 export const templates = table("templates", { id: id(), eventType: text().notNull(), kind: text({ enum: ["site", "card"] }).notNull(), name: text().notNull(), tier: text({ enum: ["free", "premium"] }).notNull().default("free"), version: integer().notNull().default(1), definition: jsonb().notNull(), ...stamps });
 
@@ -24,3 +24,12 @@ export const contributions = table("contributions", { id: id(), eventId: eventId
 export const expenses = table("expenses", { id: id(), eventId: eventId(), description: text().notNull(), amount: integer().notNull(), ...stamps }, (t) => [index().on(t.eventId)]);
 
 export const orders = table("orders", { id: id(), userId: uuid().notNull().references(() => users.id), eventId: uuid().references(() => events.id), product: text().notNull(), amount: integer().notNull(), currency: text().notNull(), status: text({ enum: ["pending", "paid", "failed", "refunded"] }).notNull().default("pending"), providerRef: text().unique(), ...stamps });
+
+// Sign-in tables used by Better Auth
+const userId = () => uuid().notNull().references(() => users.id, { onDelete: "cascade" });
+
+export const sessions = table("sessions", { id: id(), userId: userId(), token: text().notNull().unique(), expiresAt: at().notNull(), ipAddress: text(), userAgent: text(), ...stamps });
+
+export const accounts = table("accounts", { id: id(), userId: userId(), accountId: text().notNull(), providerId: text().notNull(), accessToken: text(), refreshToken: text(), idToken: text(), accessTokenExpiresAt: at(), refreshTokenExpiresAt: at(), scope: text(), password: text(), ...stamps });
+
+export const verifications = table("verifications", { id: id(), identifier: text().notNull(), value: text().notNull(), expiresAt: at().notNull(), ...stamps });
