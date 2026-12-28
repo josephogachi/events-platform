@@ -2,9 +2,9 @@ import { and, desc, eq } from "drizzle-orm";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { db } from "@/db";
-import { contributions, events } from "@/db/schema";
+import { channels, contributions, events } from "@/db/schema";
 import { requireUser } from "@/lib/auth";
-import { addChannel, confirmContribution } from "@/server/money-actions";
+import { addChannel, confirmContribution, removeChannel } from "@/server/money-actions";
 
 export const instant = false;
 
@@ -18,6 +18,7 @@ export default async function Money({ params }: { params: Promise<{ id: string }
 
   const list = await db.select().from(contributions).where(eq(contributions.eventId, id)).orderBy(desc(contributions.createdAt));
   const total = list.filter((c) => c.status === "confirmed").reduce((sum, c) => sum + c.amount, 0);
+  const accounts = await db.select().from(channels).where(eq(channels.eventId, id));
 
   return (
     <main className="mx-auto max-w-2xl space-y-6 p-6">
@@ -36,6 +37,15 @@ export default async function Money({ params }: { params: Promise<{ id: string }
         <input className="field" name="reference" placeholder="Paybill account (optional)" />
         <button className="btn">Add payment details</button>
       </form>
+
+      <ul className="divide-y">
+        {accounts.map((a) => (
+          <li key={a.id} className="flex justify-between gap-3 py-3">
+            <span>{a.accountNumber} · {a.accountName}</span>
+            <form action={removeChannel.bind(null, event.id, a.id)}><button className="text-red-700 underline">Remove</button></form>
+          </li>
+        ))}
+      </ul>
 
       <p>Check each code against your M-Pesa messages before confirming.</p>
       <ul className="divide-y">
