@@ -40,17 +40,8 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
             {mine.length === 0 && <li className="rounded-2xl border-2 border-dashed p-10 text-center">Create your first event to get your invitation link.</li>}
           </ul>
 
-          <form action={createEvent} className="space-y-3 self-start">
-            <h2 className="display text-2xl">New event</h2>
-            {error && <p role="alert" className="text-red-700">{error}</p>}
-            <select className="field" name="type" aria-label="Event type">
-              <option value="wedding">Wedding</option>
-              <option value="funeral">Funeral</option>
-            </select>
-            <input className="field" name="title" placeholder="Title, e.g. Amina & Brian" required />
-            <input className="field" name="subdomain" placeholder="Link name, e.g. amina-weds" required />
-            <button className="btn">Create event</button>
-          </form>
+         
+
         </div>
       </main>
     </>
