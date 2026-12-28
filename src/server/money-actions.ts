@@ -41,3 +41,8 @@ export async function confirmContribution(eventId: string, id: string) {
   await db.update(contributions).set({ status: "confirmed", confirmedBy: user.id }).where(and(eq(contributions.id, id), eq(contributions.eventId, eventId)));
   refresh();
 }
+export async function removeChannel(eventId: string, id: string) {
+  await ownEvent(eventId);
+  await db.delete(channels).where(and(eq(channels.id, id), eq(channels.eventId, eventId)));
+  refresh();
+}
