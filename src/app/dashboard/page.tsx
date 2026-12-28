@@ -4,6 +4,7 @@ import { db } from "@/db";
 import { events } from "@/db/schema";
 import { requireUser } from "@/lib/auth";
 import { createEvent, signOut } from "@/server/actions";
+import { setStatus } from "@/server/event-actions";
 
 export const instant = false;
 
@@ -30,11 +31,14 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
               <li key={e.id} className={`rounded-2xl border border-l-8 bg-white p-5 ${e.type === "wedding" ? "border-l-(--berry)" : "border-l-slate-500"}`}>
                 <h2 className="display text-2xl">{e.title}</h2>
                 <p className="text-sm text-slate-600">{e.subdomain}.{root}</p>
-                <div className="mt-4 flex gap-6 font-semibold">
+                <div className="mt-4 flex flex-wrap gap-x-6 gap-y-2 font-semibold">
                   <Link href={`/dashboard/events/${e.id}`}>Edit details</Link>
-                                    <Link href={`/dashboard/events/${e.id}/guests`}>Guests</Link>
-                                                      <Link href={`/dashboard/events/${e.id}/money`}>Contributions</Link>
-                  <a className="text-(--leaf)" href={`${protocol}://${e.subdomain}.${root}`}>View page</a>
+                  <Link href={`/dashboard/events/${e.id}/guests`}>Guests</Link>
+                  <Link href={`/dashboard/events/${e.id}/money`}>Contributions</Link>
+                  {e.status === "live" && <a className="text-(--leaf)" href={`${protocol}://${e.subdomain}.${root}`}>View page</a>}
+                  <form action={setStatus.bind(null, e.id, e.status === "live" ? "draft" : "live")}>
+                    <button className="underline">{e.status === "live" ? "Take offline" : "Publish"}</button>
+                  </form>
                 </div>
               </li>
             ))}
@@ -52,7 +56,6 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
             <input className="field" name="subdomain" placeholder="Link name, e.g. amina-weds" required />
             <button className="btn">Create event</button>
           </form>
-
         </div>
       </main>
     </>
