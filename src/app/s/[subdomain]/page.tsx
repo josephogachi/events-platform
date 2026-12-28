@@ -4,6 +4,7 @@ import { db } from "@/db";
 import { events, guests } from "@/db/schema";
 import { looks, type Details } from "@/lib/templates";
 import { rsvp } from "@/server/guest-actions";
+import { Contribute } from "@/components/contribute";
 
 export const instant = false;
 
