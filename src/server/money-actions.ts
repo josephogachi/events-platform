@@ -25,6 +25,12 @@ export async function addChannel(eventId: string, form: FormData) {
   refresh();
 }
 
+export async function removeChannel(eventId: string, id: string) {
+  await ownEvent(eventId);
+  await db.delete(channels).where(and(eq(channels.id, id), eq(channels.eventId, eventId)));
+  refresh();
+}
+
 // Public: a guest records what they sent. It stays "reported" until the host confirms it.
 export async function reportContribution(eventId: string, form: FormData) {
   const [event] = await db.select().from(events).where(and(eq(events.id, eventId), eq(events.status, "live")));
@@ -39,10 +45,5 @@ export async function reportContribution(eventId: string, form: FormData) {
 export async function confirmContribution(eventId: string, id: string) {
   const user = await ownEvent(eventId);
   await db.update(contributions).set({ status: "confirmed", confirmedBy: user.id }).where(and(eq(contributions.id, id), eq(contributions.eventId, eventId)));
-  refresh();
-}
-export async function removeChannel(eventId: string, id: string) {
-  await ownEvent(eventId);
-  await db.delete(channels).where(and(eq(channels.id, id), eq(channels.eventId, eventId)));
   refresh();
 }
