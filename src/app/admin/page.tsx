@@ -52,4 +52,4 @@ export default async function Admin({ searchParams }: { searchParams: Promise<{ 
       </main>
     </Shell>
   );
-}git
+}
