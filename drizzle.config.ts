@@ -5,7 +5,7 @@ config({ path: ".env.local" });
 
 export default defineConfig({
   dialect: "postgresql",
-  schema: "./src/db/schema.ts",
+  schema: ["./src/db/schema.ts", "./src/db/limits-schema.ts"],
   out: "./drizzle",
   casing: "snake_case",
   dbCredentials: { url: process.env.DATABASE_URL! },
