@@ -5,11 +5,14 @@ import { redirect } from "next/navigation";
 import { db } from "@/db";
 import { eventMembers, events } from "@/db/schema";
 import { auth, requireUser } from "@/lib/auth";
+import { allow, clientIp } from "@/lib/rate-limit";
 
 const field = (f: FormData, key: string) => String(f.get(key) ?? "").trim();
 const fail = (path: string, message: string): never => redirect(`${path}?error=${encodeURIComponent(message)}`);
 
 export async function signUp(form: FormData) {
+  if (!(await allow(`signup:${await clientIp()}`, 5))) fail("/login", "Too many attempts. Try again in 10 minutes.");
+
   try {
     await auth.api.signUpEmail({ body: { name: field(form, "name"), email: field(form, "email"), password: String(form.get("password")) } });
   } catch {
@@ -19,6 +22,11 @@ export async function signUp(form: FormData) {
 }
 
 export async function signIn(form: FormData) {
+  const ip = await clientIp();
+  const email = field(form, "email").toLowerCase();
+  if (!(await allow(`signin:${ip}`, 30)) || !(await allow(`signin:${ip}:${email}`, 5)))
+    fail("/login", "Too many attempts. Try again in 10 minutes.");
+
   try {
     await auth.api.signInEmail({ body: { email: field(form, "email"), password: String(form.get("password")) } });
   } catch {
