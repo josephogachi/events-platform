@@ -1,7 +1,7 @@
 import { eq } from "drizzle-orm";
+import { ContributionForm } from "@/components/contribution-form";
 import { db } from "@/db";
 import { channels } from "@/db/schema";
-import { reportContribution } from "@/server/money-actions";
 
 const labels = { phone: "M-Pesa number", till: "Till number", paybill: "Paybill", bank: "Bank account" };
 
@@ -18,13 +18,7 @@ export async function Contribute({ eventId }: { eventId: string }) {
           {c.accountName}{c.reference && `, account ${c.reference}`}
         </p>
       ))}
-      <form action={reportContribution.bind(null, eventId)} className="space-y-3">
-        <p>After sending, tell the family:</p>
-        <input className="field" name="name" placeholder="Your name" required />
-        <input className="field" name="amount" type="number" min="1" max="1000000" placeholder="Amount (KSh)" required />
-        <input className="field" name="code" placeholder="M-Pesa transaction code" required />
-        <button className="btn">Record my contribution</button>
-      </form>
+      <ContributionForm eventId={eventId} />
     </section>
   );
 }
