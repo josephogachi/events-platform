@@ -1,7 +1,9 @@
 import { and, eq } from "drizzle-orm";
 import { notFound } from "next/navigation";
+import { CoverUpload } from "@/components/cover-upload";
 import { EventHeader, Panel } from "@/components/panel";
 import { db } from "@/db";
+import { covers } from "@/db/media-schema";
 import { events } from "@/db/schema";
 import { requireUser } from "@/lib/auth";
 import { designFor, designs } from "@/lib/templates";
@@ -15,10 +17,15 @@ export default async function Design({ params }: { params: Promise<{ id: string 
   const [event] = await db.select().from(events).where(and(eq(events.id, id), eq(events.ownerId, user.id)));
   if (!event) notFound();
   const current = designFor(event).id;
+  const [cover] = await db.select().from(covers).where(eq(covers.eventId, id));
 
   return (
     <main className="space-y-4">
       <EventHeader id={id} title={event.title} />
+      <Panel title="Cover photo">
+        {cover && <img className="mb-3 h-40 rounded-sm object-cover" src={`data:image/jpeg;base64,${cover.data}`} alt="Current cover" />}
+        <CoverUpload eventId={id} />
+      </Panel>
       <Panel title="Choose a design">
         <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {designs.filter((d) => d.type === event.type).map((d) => (
