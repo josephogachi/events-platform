@@ -9,15 +9,18 @@ export function Panel({ title, children }: { title: string; children: React.Reac
   );
 }
 
-export function EventHeader({ id, title }: { id: string; title: string }) {
+export function EventHeader({ id, title, owner = true }: { id: string; title: string; owner?: boolean }) {
   const base = `/dashboard/events/${id}`;
   return (
     <header className="space-y-3">
       <h1 className="display">{title}</h1>
-      <nav aria-label="Event sections" className="flex gap-6 border-b pb-2">
-        <Link href={base}>Details</Link>
-        <Link href={`${base}/design`}>Design</Link>
-        <Link href={`${base}/guests`}>Guests</Link>
+      <nav aria-label="Event sections" className="flex gap-6 overflow-x-auto border-b pb-2">
+        {owner && <>
+          <Link href={base}>Details</Link>
+          <Link href={`${base}/design`}>Design</Link>
+          <Link href={`${base}/guests`}>Guests</Link>
+          <Link href={`${base}/team`}>Committee</Link>
+        </>}
         <Link href={`${base}/money`}>Contributions</Link>
       </nav>
     </header>
