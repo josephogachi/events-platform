@@ -15,4 +15,4 @@ export function designFor(event: { type: string; theme: unknown }) {
   return options.find((d) => d.id === chosen) ?? options[0];
 }
 
-export type Details = { message?: string; venue?: string; mapUrl?: string };
+export type Details = { message?: string; venue?: string; mapUrl?: string; story?: string; programme?: string };
