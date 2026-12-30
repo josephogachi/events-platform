@@ -1,5 +1,6 @@
 import { Shell } from "@/components/shell";
 import { requireAdmin } from "@/lib/admin";
+import { github } from "better-auth";
 
 export const instant = false;
 
@@ -11,3 +12,4 @@ export default async function AdminLayout({ children }: { children: React.ReactN
     </Shell>
   );
 }
+github
