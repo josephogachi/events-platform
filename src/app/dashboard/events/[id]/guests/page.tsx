@@ -4,7 +4,7 @@ import { EventHeader, Panel } from "@/components/panel";
 import { db } from "@/db";
 import { events, guests } from "@/db/schema";
 import { requireUser } from "@/lib/auth";
-import { addGuest, removeGuest } from "@/server/guest-actions";
+import { addGuest, importGuests, removeGuest } from "@/server/guest-actions";
 
 export const instant = false;
 
@@ -29,6 +29,12 @@ export default async function Guests({ params }: { params: Promise<{ id: string 
           <input className="field" name="name" placeholder="Guest name" aria-label="Guest name" required />
           <input className="field" name="phone" placeholder="Phone, e.g. 0712 345678" aria-label="Phone" />
           <button className="btn">Add guest</button>
+        </form>
+      </Panel>
+      <Panel title="Add many at once">
+        <form action={importGuests.bind(null, id)} className="space-y-3">
+          <textarea className="field" name="list" rows={5} maxLength={30000} aria-label="Guest list" placeholder={"Jane Wanjiku, 0712345678\nPeter Otieno, 0723456789"} required />
+          <button className="btn">Import guests</button>
         </form>
       </Panel>
       <Panel title={`${list.length} invitations, ${coming} people coming`}>
