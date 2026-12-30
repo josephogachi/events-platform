@@ -16,6 +16,7 @@ export function EventHeader({ id, title }: { id: string; title: string }) {
       <h1 className="display">{title}</h1>
       <nav aria-label="Event sections" className="flex gap-6 border-b pb-2">
         <Link href={base}>Details</Link>
+        <Link href={`${base}/design`}>Design</Link>
         <Link href={`${base}/guests`}>Guests</Link>
         <Link href={`${base}/money`}>Contributions</Link>
       </nav>
