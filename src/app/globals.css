@@ -29,3 +29,7 @@ body { background: var(--paper); color: var(--ink); font-family: Figtree, system
 .panel-ui .field { border-radius: 3px; padding: .45rem .65rem; }
 .panel-ui .btn { border-radius: 3px; padding: .5rem 1rem; background: #1f4e79; }
 .panel-ui .field:focus { outline: 2px solid #1f4e79; }
+.panel-ui main { width: 100%; max-width: none; margin: 0; }
+.panel-ui .btn { width: auto; }
+.panel-ui th { text-align: left; font-weight: 600; background: #f8f9fa; }
+.panel-ui :is(th, td) { padding: .6rem .75rem; border-bottom: 1px solid #dde1e6; }
