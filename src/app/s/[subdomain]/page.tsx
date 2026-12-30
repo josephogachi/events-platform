@@ -39,6 +39,20 @@ export default async function EventPage({ params, searchParams }: { params: Prom
           </div>
         )}
         {details.message && <p className="mt-8 whitespace-pre-line text-lg leading-relaxed">{details.message}</p>}
+        {details.story && (
+          <section className="mt-12">
+            <h2 className="display text-2xl">{event.type === "funeral" ? "Obituary" : "Our story"}</h2>
+            <p className="mt-4 whitespace-pre-line leading-relaxed">{details.story}</p>
+          </section>
+        )}
+        {details.programme && (
+          <section className="mt-12">
+            <h2 className="display text-2xl">Programme</h2>
+            <ol className="mt-4 divide-y divide-current/20">
+              {details.programme.split("\n").filter((line) => line.trim()).map((line, i) => <li key={i} className="py-3">{line}</li>)}
+            </ol>
+          </section>
+        )}
         {details.mapUrl && <a className="btn mt-10 inline-block max-w-xs" href={details.mapUrl}>Get directions</a>}
         <p className="mt-6"><a className="underline" href={guest ? `/card?g=${guest.token}` : "/card"} download>Download invitation card</a></p>
 
