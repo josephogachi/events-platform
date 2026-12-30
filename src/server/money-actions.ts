@@ -4,19 +4,19 @@ import { and, count, eq, gt } from "drizzle-orm";
 import { refresh } from "next/cache";
 import { db } from "@/db";
 import { channels, contributions, events } from "@/db/schema";
-import { requireUser } from "@/lib/auth";
+import { getAccess } from "@/lib/access";
 
 const field = (f: FormData, key: string) => String(f.get(key) ?? "").trim().slice(0, 100);
 
-async function ownEvent(eventId: string) {
-  const user = await requireUser();
-  const [event] = await db.select().from(events).where(and(eq(events.id, eventId), eq(events.ownerId, user.id)));
-  if (!event) throw new Error("Not allowed");
-  return user;
+// Only the owner may change where money goes. Chairs and treasurers may confirm it.
+async function requireRole(eventId: string, roles: string[]) {
+  const access = await getAccess(eventId);
+  if (!access || !roles.includes(access.role)) throw new Error("Not allowed");
+  return access.user;
 }
 
 export async function addChannel(eventId: string, form: FormData) {
-  await ownEvent(eventId);
+  await requireRole(eventId, ["owner"]);
   const type = field(form, "type") as "phone" | "till" | "paybill";
   const accountName = field(form, "accountName");
   const accountNumber = field(form, "accountNumber");
@@ -26,12 +26,12 @@ export async function addChannel(eventId: string, form: FormData) {
 }
 
 export async function removeChannel(eventId: string, id: string) {
-  await ownEvent(eventId);
+  await requireRole(eventId, ["owner"]);
   await db.delete(channels).where(and(eq(channels.id, id), eq(channels.eventId, eventId)));
   refresh();
 }
 
-// Public: a guest records what they sent. It stays "reported" until the host confirms it.
+// Public: a guest records what they sent. It stays "reported" until confirmed.
 export async function reportContribution(eventId: string, _previous: string, form: FormData): Promise<string> {
   // Hidden field that people never see; bots tend to fill it in
   if (field(form, "website")) return "Thank you.";
@@ -55,7 +55,7 @@ export async function reportContribution(eventId: string, _previous: string, for
 }
 
 export async function confirmContribution(eventId: string, id: string) {
-  const user = await ownEvent(eventId);
+  const user = await requireRole(eventId, ["owner", "chair", "treasurer"]);
   await db.update(contributions).set({ status: "confirmed", confirmedBy: user.id }).where(and(eq(contributions.id, id), eq(contributions.eventId, eventId)));
   refresh();
 }
