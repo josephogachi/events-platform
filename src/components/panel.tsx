@@ -22,6 +22,7 @@ export function EventHeader({ id, title, owner = true }: { id: string; title: st
           <Link href={`${base}/team`}>Committee</Link>
         </>}
         <Link href={`${base}/money`}>Contributions</Link>
+        <Link href={`${base}/budget`}>Budget</Link>
       </nav>
     </header>
   );
