@@ -19,3 +19,13 @@ body { background: var(--paper); color: var(--ink); font-family: Figtree, system
   .btn:hover { background: var(--berry); }
   .memorial .pindo { background: linear-gradient(var(--ink) 40%, var(--paper) 40% 60%, #8d93a5 60%); }
 }
+
+/* Dashboard look: flat, compact, classic. Public event pages are not affected. */
+.panel-ui { font-family: system-ui, "Segoe UI", Roboto, sans-serif; font-size: .875rem; color: #293a4a; background: #f4f5f7; }
+.panel-ui .display { font-family: inherit; font-weight: 600; line-height: 1.3; }
+.panel-ui h1.display { font-size: 1.375rem; }
+.panel-ui h2.display, .panel-ui dd.display { font-size: 1.05rem; }
+.panel-ui :is(.rounded-3xl, .rounded-2xl) { border-radius: 4px; box-shadow: none; border: 1px solid #dde1e6; }
+.panel-ui .field { border-radius: 3px; padding: .45rem .65rem; }
+.panel-ui .btn { border-radius: 3px; padding: .5rem 1rem; background: #1f4e79; }
+.panel-ui .field:focus { outline: 2px solid #1f4e79; }
