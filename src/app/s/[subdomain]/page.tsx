@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { Contribute } from "@/components/contribute";
 import { db } from "@/db";
 import { events, guests } from "@/db/schema";
-import { looks, type Details } from "@/lib/templates";
+import { designFor, type Details } from "@/lib/templates";
 import { rsvp } from "@/server/guest-actions";
 
 export const instant = false;
@@ -16,17 +16,19 @@ export default async function EventPage({ params, searchParams }: { params: Prom
   const { g } = await searchParams;
   const [guest] = g ? await db.select().from(guests).where(and(eq(guests.token, g), eq(guests.eventId, event.id))) : [];
 
-  const look = looks[event.type];
+  const design = designFor(event);
   const details = event.content as Details;
   const when = event.startsAt?.toLocaleString("en-KE", { dateStyle: "full", timeStyle: "short", timeZone: event.timezone });
-  const funeral = event.type === "funeral";
+
+  const band = design.layout === "band";
+  const editorial = design.layout === "editorial";
 
   return (
-    <main className={`flex min-h-screen flex-col text-center ${funeral ? "memorial" : ""}`}>
-      <div className="pindo" />
-      <div className="mx-auto w-full max-w-2xl flex-1 px-6 py-16">
-        <p className="text-lg">{look.intro}</p>
-        <h1 className={`display mt-4 text-5xl md:text-7xl ${funeral ? "" : "text-(--berry)"}`}>{event.title}</h1>
+    <main className={`flex min-h-screen flex-col ${editorial ? "text-left" : "text-center"} ${event.type === "funeral" ? "memorial" : ""}`} style={{ background: design.bg }}>
+      {band && <div className="pindo" />}
+      <div className={`mx-auto w-full max-w-2xl flex-1 px-6 py-16 ${design.layout === "arch" ? "my-8 rounded-t-full border-2 pt-40" : ""}`} style={{ borderColor: design.accent }}>
+        <p className="text-lg">{design.intro}</p>
+        <h1 className={`display mt-4 text-5xl md:text-7xl ${editorial ? "border-l-8 pl-5" : ""}`} style={{ color: design.accent, borderColor: design.accent }}>{event.title}</h1>
         {(when || details.venue) && (
           <div className="mt-10 border-y border-current/20 py-6">
             {when && <p className="display text-2xl">{when}</p>}
@@ -49,7 +51,7 @@ export default async function EventPage({ params, searchParams }: { params: Prom
 
         <Contribute eventId={event.id} />
       </div>
-      <div className="pindo" />
+      {band && <div className="pindo" />}
     </main>
   );
 }
