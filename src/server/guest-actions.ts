@@ -17,6 +17,21 @@ export async function addGuest(eventId: string, form: FormData) {
   refresh();
 }
 
+// One guest per line: name, then an optional phone number after a comma or tab
+export async function importGuests(eventId: string, form: FormData) {
+  const user = await requireUser();
+  const [event] = await db.select().from(events).where(and(eq(events.id, eventId), eq(events.ownerId, user.id)));
+  if (!event) return;
+
+  const rows = String(form.get("list") ?? "").slice(0, 30_000).split("\n").map((line) => {
+    const [name = "", phone = ""] = line.split(/[,\t;]/);
+    return { eventId, name: name.trim().slice(0, 100), phone: phone.replace(/\D/g, "").slice(0, 15), token: randomBytes(9).toString("base64url") };
+  }).filter((row) => row.name).slice(0, 500);
+
+  if (rows.length) await db.insert(guests).values(rows);
+  refresh();
+}
+
 export async function removeGuest(eventId: string, guestId: string) {
   const user = await requireUser();
   const [event] = await db.select().from(events).where(and(eq(events.id, eventId), eq(events.ownerId, user.id)));
