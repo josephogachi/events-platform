@@ -9,10 +9,12 @@ export const designs: Design[] = [
   { id: "quiet", type: "funeral", name: "Quiet", layout: "editorial", bg: "#eef0f2", accent: "#3d4a57", intro: "Celebrating a life" },
 ];
 
-export function designFor(event: { type: string; theme: unknown }) {
-  const chosen = (event.theme as { design?: string }).design;
+type Look = { layout: Layout; bg: string; accent: string; intro: string };
+
+export function designFor(event: { type: string; theme: unknown }): Look {
+  const saved = event.theme as { design?: string; look?: Look };
   const options = designs.filter((d) => d.type === event.type);
-  return options.find((d) => d.id === chosen) ?? options[0];
+  return saved.look ?? options.find((d) => d.id === saved.design) ?? options[0];
 }
 
 export type Details = { message?: string; venue?: string; mapUrl?: string; story?: string; programme?: string };
