@@ -1,6 +1,6 @@
 "use server";
 
-import { and, eq } from "drizzle-orm";
+import { and, eq, ne } from "drizzle-orm";
 import { refresh } from "next/cache";
 import { db } from "@/db";
 import { events } from "@/db/schema";
@@ -9,7 +9,7 @@ import { requireUser } from "@/lib/auth";
 export async function setStatus(id: string, status: "live" | "draft") {
   const user = await requireUser();
   if (status !== "live" && status !== "draft") return;
-  await db.update(events).set({ status }).where(and(eq(events.id, id), eq(events.ownerId, user.id)));
+  await db.update(events).set({ status }).where(and(eq(events.id, id), eq(events.ownerId, user.id), ne(events.status, "ended")));
   refresh();
 }
 
