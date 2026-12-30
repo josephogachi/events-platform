@@ -18,7 +18,7 @@ export async function updateEvent(id: string, form: FormData) {
       title,
       // Times are entered in East Africa Time
       startsAt: date ? new Date(`${date}:00+03:00`) : null,
-      content: { message: field("message", 1000), venue: field("venue", 200), mapUrl: mapUrl.startsWith("https://") ? mapUrl : "" },
+      content: { message: field("message", 1000), venue: field("venue", 200), story: field("story", 5000), programme: field("programme", 2000), mapUrl: mapUrl.startsWith("https://") ? mapUrl : "" },
     }).where(and(eq(events.id, id), eq(events.ownerId, user.id)));
   }
   redirect(`/dashboard/events/${id}?saved=1`);
