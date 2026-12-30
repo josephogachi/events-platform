@@ -5,4 +5,4 @@ export const covers = pgTable("covers", {
   eventId: uuid().primaryKey().references(() => events.id, { onDelete: "cascade" }),
   data: text().notNull(),
   updatedAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
-});
+});GIT
