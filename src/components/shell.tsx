@@ -3,19 +3,18 @@ import { signOut } from "@/server/actions";
 
 export function Shell({ title, links, user, children }: { title: string; links: [string, string][]; user?: string; children: React.ReactNode }) {
   return (
-    <div className="min-h-screen bg-[#f7f4f2] md:grid md:grid-cols-[15rem_1fr]">
-      <aside className="flex flex-wrap items-center gap-x-4 gap-y-2 bg-(--ink) p-4 text-white md:sticky md:top-0 md:h-screen md:flex-col md:items-stretch md:p-5">
-        <p className="display mr-auto text-2xl md:mr-0 md:mb-6">{title}</p>
-        <Nav links={links} />
-        <div className="flex items-center gap-3 md:mt-auto">
-          {user && <span className="hidden h-10 w-10 items-center justify-center rounded-full bg-(--berry) font-semibold md:flex">{user[0].toUpperCase()}</span>}
-          <div>
-            {user && <p className="hidden text-sm md:block">{user}</p>}
-            <form action={signOut}><button className="text-sm text-white/70 underline">Sign out</button></form>
-          </div>
+    <div className="panel-ui flex min-h-screen flex-col">
+      <header className="flex items-center justify-between gap-4 border-b bg-white px-4 py-3">
+        <p className="text-lg font-bold">{title}</p>
+        <div className="flex items-center gap-4">
+          <span className="truncate text-slate-500">{user}</span>
+          <form action={signOut}><button className="rounded-sm border px-3 py-1 hover:bg-slate-50">Sign out</button></form>
         </div>
-      </aside>
-      <div className="min-w-0 p-4 md:p-8">{children}</div>
+      </header>
+      <div className="flex flex-1 flex-col md:flex-row">
+        <aside className="bg-[#2b3643] md:w-52 md:shrink-0"><Nav links={links} /></aside>
+        <div className="min-w-0 flex-1 p-4 md:p-6">{children}</div>
+      </div>
     </div>
   );
 }
