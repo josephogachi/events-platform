@@ -7,6 +7,8 @@ const icons: Record<string, string> = {
   "/dashboard": "M3 11l9-8 9 8v10H3z",
   "/dashboard/new": "M12 5v14M5 12h14",
   "/admin": "M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z",
+  "/admin/events": "M4 6h16v14H4zM4 10h16M8 3v5M16 3v5",
+  "/admin/users": "M12 12a4 4 0 100-8 4 4 0 000 8zM4 21c0-5 16-5 16 0",
 };
 
 export function Nav({ links }: { links: [string, string][] }) {
