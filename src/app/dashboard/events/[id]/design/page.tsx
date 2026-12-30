@@ -6,17 +6,19 @@ import { db } from "@/db";
 import { covers } from "@/db/media-schema";
 import { events } from "@/db/schema";
 import { requireUser } from "@/lib/auth";
-import { designFor, designs } from "@/lib/templates";
-import { setDesign } from "@/server/event-actions";
+import { listThemes } from "@/lib/themes";
+import { applyTheme, rateTheme } from "@/server/theme-actions";
 
 export const instant = false;
 
-export default async function Design({ params }: { params: Promise<{ id: string }> }) {
+export default async function Design({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ show?: string }> }) {
   const user = await requireUser();
   const { id } = await params;
   const [event] = await db.select().from(events).where(and(eq(events.id, id), eq(events.ownerId, user.id)));
   if (!event) notFound();
-  const current = designFor(event).id;
+  const current = (event.theme as { design?: string }).design;
+  const { show = "all" } = await searchParams;
+  const themes = (await listThemes(event.type)).filter((t) => show === "all" || (show === "free" ? t.price === 0 : t.price > 0));
   const [cover] = await db.select().from(covers).where(eq(covers.eventId, id));
 
   return (
@@ -26,20 +28,33 @@ export default async function Design({ params }: { params: Promise<{ id: string 
         {cover && <img className="mb-3 h-40 rounded-sm object-cover" src={`data:image/jpeg;base64,${cover.data}`} alt="Current cover" />}
         <CoverUpload eventId={id} />
       </Panel>
-      <Panel title="Choose a design">
+      <Panel title="Theme library">
+        <nav aria-label="Filter themes" className="mb-4 flex gap-4">
+          {["all", "free", "premium"].map((f) => <a key={f} href={`?show=${f}`} className={`capitalize ${show === f ? "font-bold underline" : ""}`}>{f}</a>)}
+        </nav>
         <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {designs.filter((d) => d.type === event.type).map((d) => (
-            <li key={d.id} className="space-y-2 rounded-2xl p-3">
-              <div aria-hidden="true" className={`flex h-64 flex-col justify-center p-5 ${d.layout === "editorial" ? "text-left" : "text-center"} ${d.layout === "arch" ? "rounded-t-full border-2" : ""} ${d.layout === "band" ? "border-y-8" : ""}`} style={{ background: d.bg, borderColor: d.accent }}>
-                <span className="text-xs">{d.intro}</span>
-                <span className="mt-2 font-serif text-2xl" style={{ color: d.accent }}>{event.title}</span>
+          {themes.map((t) => (
+            <li key={t.id} className="space-y-2 rounded-2xl p-3">
+              <div aria-hidden="true" className={`flex h-56 flex-col justify-center p-5 ${t.layout === "editorial" ? "text-left" : "text-center"} ${t.layout === "arch" ? "rounded-t-full border-2" : ""} ${t.layout === "band" ? "border-y-8" : ""}`} style={{ background: t.bg, borderColor: t.accent }}>
+                <span className="text-xs">{t.intro}</span>
+                <span className="mt-2 font-serif text-2xl" style={{ color: t.accent }}>{event.title}</span>
               </div>
-              <form action={setDesign.bind(null, id, d.id)} className="flex items-center justify-between">
-                <strong>{d.name}</strong>
-                <button className="btn" disabled={d.id === current}>{d.id === current ? "Selected" : "Use this"}</button>
-              </form>
+              <p className="flex justify-between"><strong>{t.name}</strong><span>{t.price ? `KSh ${t.price.toLocaleString("en-KE")}` : "Free"}</span></p>
+              <p className="text-slate-500">{t.votes ? `★ ${t.average.toFixed(1)} (${t.votes})` : "Not rated yet"} · used by {t.uses}</p>
+              <div className="flex flex-wrap items-center gap-2">
+                <form action={applyTheme.bind(null, id, t.id)}>
+                  <button className="btn" disabled={t.id === current || t.price > 0}>{t.id === current ? "Selected" : t.price ? "Coming soon" : "Use this"}</button>
+                </form>
+                {t.id === current && (
+                  <form action={rateTheme.bind(null, t.id)} className="flex gap-2">
+                    <select className="field" name="stars" aria-label="Your rating" defaultValue="5">{[5, 4, 3, 2, 1].map((n) => <option key={n} value={n}>{n} ★</option>)}</select>
+                    <button className="underline">Rate</button>
+                  </form>
+                )}
+              </div>
             </li>
           ))}
+          {themes.length === 0 && <li>No themes here yet.</li>}
         </ul>
       </Panel>
     </main>
