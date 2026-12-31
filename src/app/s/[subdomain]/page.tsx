@@ -4,7 +4,7 @@ import { Contribute } from "@/components/contribute";
 import { db } from "@/db";
 import { covers } from "@/db/media-schema";
 import { events, guests } from "@/db/schema";
-import { designFor, type Details } from "@/lib/templates";
+import { categories, designFor, type Details } from "@/lib/templates";
 import { rsvp } from "@/server/guest-actions";
 
 export const instant = false;
@@ -41,7 +41,7 @@ export default async function EventPage({ params, searchParams }: { params: Prom
         {details.message && <p className="mt-8 whitespace-pre-line text-lg leading-relaxed">{details.message}</p>}
         {details.story && (
           <section className="mt-12">
-            <h2 className="display text-2xl">{event.type === "funeral" ? "Obituary" : "Our story"}</h2>
+            <h2 className="display text-2xl">{categories[event.type].about}</h2>
             <p className="mt-4 whitespace-pre-line leading-relaxed">{details.story}</p>
           </section>
         )}
