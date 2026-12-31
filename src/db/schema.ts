@@ -8,7 +8,7 @@ export const users = table("users", { id: id(), name: text().notNull(), phone: t
 
 export const templates = table("templates", { id: id(), eventType: text().notNull(), kind: text({ enum: ["site", "card"] }).notNull(), name: text().notNull(), tier: text({ enum: ["free", "premium"] }).notNull().default("free"), version: integer().notNull().default(1), definition: jsonb().notNull(), ...stamps });
 
-export const events = table("events", { id: id(), ownerId: uuid().notNull().references(() => users.id), type: text({ enum: ["wedding", "funeral"] }).notNull(), title: text().notNull(), subdomain: text().notNull().unique(), status: text({ enum: ["draft", "live", "ended"] }).notNull().default("draft"), startsAt: at(), timezone: text().notNull().default("Africa/Nairobi"), currency: text().notNull().default("KES"), templateId: uuid().references(() => templates.id), cardTemplateId: uuid().references(() => templates.id), theme: jsonb().notNull().default({}), content: jsonb().notNull().default({}), ...stamps });
+export const events = table("events", { id: id(), ownerId: uuid().notNull().references(() => users.id), type: text({ enum: ["wedding", "funeral", "birthday", "meeting"] }).notNull(), title: text().notNull(), subdomain: text().notNull().unique(), status: text({ enum: ["draft", "live", "ended"] }).notNull().default("draft"), startsAt: at(), timezone: text().notNull().default("Africa/Nairobi"), currency: text().notNull().default("KES"), templateId: uuid().references(() => templates.id), cardTemplateId: uuid().references(() => templates.id), theme: jsonb().notNull().default({}), content: jsonb().notNull().default({}), ...stamps });
 
 const eventId = () => uuid().notNull().references(() => events.id, { onDelete: "cascade" });
 
