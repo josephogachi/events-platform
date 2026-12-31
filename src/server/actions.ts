@@ -6,6 +6,7 @@ import { db } from "@/db";
 import { eventMembers, events } from "@/db/schema";
 import { auth, requireUser } from "@/lib/auth";
 import { allow, clientIp } from "@/lib/rate-limit";
+import { categories, type Category } from "@/lib/templates";
 
 const field = (f: FormData, key: string) => String(f.get(key) ?? "").trim();
 const fail = (path: string, message: string): never => redirect(`${path}?error=${encodeURIComponent(message)}`);
@@ -51,11 +52,11 @@ export async function createEvent(form: FormData) {
   if (!title || title.length > 100) fail("/dashboard", "Enter a title of up to 100 characters.");
   if (!/^[a-z0-9](?:[a-z0-9-]{1,28}[a-z0-9])$/.test(subdomain) || RESERVED.includes(subdomain))
     fail("/dashboard", "Choose a link of 3 to 30 letters, numbers or hyphens.");
-  if (type !== "wedding" && type !== "funeral") fail("/dashboard", "Choose an event type.");
+  if (!Object.hasOwn(categories, type)) fail("/dashboard", "Choose an event type.");
 
   try {
     await db.transaction(async (tx) => {
-      const [event] = await tx.insert(events).values({ ownerId: user.id, title, subdomain, type: type as "wedding" | "funeral", status: "live" }).returning();
+      const [event] = await tx.insert(events).values({ ownerId: user.id, title, subdomain, type: type as Category, status: "live" }).returning();
       await tx.insert(eventMembers).values({ eventId: event.id, userId: user.id, role: "owner" });
     });
   } catch {
