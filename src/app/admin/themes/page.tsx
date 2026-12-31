@@ -45,4 +45,4 @@ export default async function AdminThemes() {
       </Panel>
     </main>
   );
-}git 
+}
