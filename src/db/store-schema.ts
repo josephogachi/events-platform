@@ -1,4 +1,5 @@
-import { integer, pgTable, primaryKey, text, timestamp, uuid } from "drizzle-orm/pg-core";
+import { boolean, integer, pgTable, primaryKey, text, timestamp, uuid } from "drizzle-orm/pg-core";
+import type { Layout } from "../lib/templates";
 import { events, users } from "./schema";
 
 export const themes = pgTable("themes", {
@@ -6,7 +7,8 @@ export const themes = pgTable("themes", {
   name: text().notNull(),
   category: text().notNull(),
   price: integer().notNull().default(0), // shillings; 0 means free
-  layout: text({ enum: ["band", "arch", "editorial"] }).notNull(),
+  layout: text().$type<Layout>().notNull(), // which code template to use
+  hidden: boolean().notNull().default(false),
   bg: text().notNull(),
   accent: text().notNull(),
   intro: text().notNull(),
