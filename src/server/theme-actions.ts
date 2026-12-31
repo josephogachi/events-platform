@@ -1,10 +1,10 @@
 "use server";
 
-import { and, eq, sql } from "drizzle-orm";
+import { and, eq, isNull, sql } from "drizzle-orm";
 import { refresh } from "next/cache";
 import { db } from "@/db";
-import { events } from "@/db/schema";
-import { themeRatings, themes } from "@/db/store-schema";
+import { events, orders } from "@/db/schema";
+import { themeRatings, themeRequests, themes } from "@/db/store-schema";
 import { requireAdmin } from "@/lib/admin";
 import { requireUser } from "@/lib/auth";
 import { listThemes } from "@/lib/themes";
@@ -13,8 +13,13 @@ export async function applyTheme(eventId: string, themeId: string) {
   const user = await requireUser();
   const [event] = await db.select().from(events).where(and(eq(events.id, eventId), eq(events.ownerId, user.id)));
   if (!event) return;
-  const theme = (await listThemes(event.type)).find((t) => t.id === themeId);
-  if (!theme || theme.price > 0) return; // premium waits for payments
+  const theme = (await listThemes(event.type, eventId)).find((t) => t.id === themeId);
+  if (!theme) return;
+  if (theme.price > 0) {
+    const [paid] = await db.select({ id: orders.id }).from(orders)
+      .where(and(eq(orders.eventId, eventId), eq(orders.product, `theme:${themeId}`), eq(orders.status, "paid"))).limit(1);
+    if (!paid) return;
+  }
   const { layout, bg, accent, intro } = theme;
   const patch = JSON.stringify({ design: themeId, look: { layout, bg, accent, intro } });
   await db.update(events).set({ theme: sql`${events.theme} || ${patch}::jsonb` }).where(eq(events.id, eventId));
@@ -42,6 +47,28 @@ export async function createTheme(form: FormData) {
   if (!name || !intro || !["wedding", "funeral", "birthday", "meeting"].includes(category)) return;
   if (layout !== "band" && layout !== "arch" && layout !== "editorial") return;
   if (!colour.test(bg) || !colour.test(accent) || !(price >= 0 && price <= 100_000)) return;
-  await db.insert(themes).values({ name, category, layout, bg, accent, intro, price });
+  const values = { name, category, layout, bg, accent, intro, price } as const;
+
+  const requestId = text("requestId");
+  if (!requestId) {
+    await db.insert(themes).values(values);
+  } else {
+    await db.transaction(async (tx) => {
+      const [request] = await tx.select().from(themeRequests).where(eq(themeRequests.id, requestId)).for("update");
+      if (!request || request.themeId) return;
+      const [theme] = await tx.insert(themes).values({ ...values, price: 0, eventId: request.eventId }).returning();
+      await tx.update(themeRequests).set({ themeId: theme.id }).where(eq(themeRequests.id, requestId));
+    });
+  }
+  refresh();
+}
+
+export async function requestTheme(eventId: string, form: FormData) {
+  const user = await requireUser();
+  const [event] = await db.select().from(events).where(and(eq(events.id, eventId), eq(events.ownerId, user.id)));
+  const brief = String(form.get("brief") ?? "").trim().slice(0, 3000);
+  if (!event || brief.length < 20) return;
+  const [open] = await db.select().from(themeRequests).where(and(eq(themeRequests.eventId, eventId), isNull(themeRequests.themeId)));
+  if (!open) await db.insert(themeRequests).values({ eventId, brief });
   refresh();
 }
