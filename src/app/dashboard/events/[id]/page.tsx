@@ -4,7 +4,7 @@ import { EventHeader, Panel } from "@/components/panel";
 import { db } from "@/db";
 import { events } from "@/db/schema";
 import { requireUser } from "@/lib/auth";
-import type { Details } from "@/lib/templates";
+import { categories, type Details } from "@/lib/templates";
 import { updateEvent } from "@/server/update-event";
 
 export const instant = false;
@@ -30,7 +30,7 @@ export default async function EditEvent({ params, searchParams }: { params: Prom
           <label>Venue<input className="field" name="venue" defaultValue={details.venue} /></label>
           <label>Google Maps link<input className="field" name="mapUrl" type="url" placeholder="https://..." defaultValue={details.mapUrl} /></label>
           <label className="md:col-span-2">Message to guests<textarea className="field" name="message" rows={5} defaultValue={details.message} /></label>
-          <label className="md:col-span-2">{event.type === "funeral" ? "Obituary" : "Our story"}<textarea className="field" name="story" rows={8} maxLength={5000} defaultValue={details.story} /></label>
+          <label className="md:col-span-2">{categories[event.type].about}<textarea className="field" name="story" rows={8} maxLength={5000} defaultValue={details.story} /></label>
           <label className="md:col-span-2">Programme, one item per line<textarea className="field" name="programme" rows={6} maxLength={2000} placeholder={"10:00 Ceremony\n12:30 Lunch"} defaultValue={details.programme} /></label>
           <div><button className="btn">Save changes</button></div>
         </form>
