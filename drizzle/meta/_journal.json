@@ -43,6 +43,13 @@
       "when": 1798707295020,
       "tag": "0005_clean_butterfly",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1798723144136,
+      "tag": "0006_sticky_brother_voodoo",
+      "breakpoints": true
     }
   ]
 }
