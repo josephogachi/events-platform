@@ -6,7 +6,6 @@ import { requireAdmin } from "@/lib/admin";
 import { categories } from "@/lib/templates";
 import { saveTheme } from "@/server/template-admin-actions";
 import { templates } from "@/templates";
-import { github } from "better-auth";
 
 export const instant = false;
 
@@ -46,4 +45,4 @@ export default async function AdminThemes() {
       </Panel>
     </main>
   );
-  
+}
