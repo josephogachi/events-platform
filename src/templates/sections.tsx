@@ -11,6 +11,7 @@ export type TemplateProps = {
   design: { bg: string; accent: string; intro: string };
   when?: string;
   cover?: string;
+  video?: string;
 };
 
 export function When({ when, details }: TemplateProps) {
@@ -23,7 +24,7 @@ export function When({ when, details }: TemplateProps) {
   );
 }
 
-export function Body({ event, guest, details }: TemplateProps) {
+export function Body({ event, guest, details, video }: TemplateProps) {
   return (
     <>
       {details.message && <p className="mt-8 whitespace-pre-line text-lg leading-relaxed">{details.message}</p>}
@@ -32,6 +33,9 @@ export function Body({ event, guest, details }: TemplateProps) {
           <h2 className="display text-2xl">{categories[event.type].about}</h2>
           <p className="mt-4 whitespace-pre-line leading-relaxed">{details.story}</p>
         </section>
+      )}
+      {video && (
+        <iframe className="mt-12 aspect-video w-full rounded-2xl" src={`https://www.youtube-nocookie.com/embed/${video}`} title="Event video" allow="encrypted-media; picture-in-picture; fullscreen" />
       )}
       {details.programme && (
         <section className="mt-12">
