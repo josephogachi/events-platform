@@ -1,7 +1,7 @@
 import { and, eq } from "drizzle-orm";
 import { notFound } from "next/navigation";
 import { db } from "@/db";
-import { covers } from "@/db/media-schema";
+import { covers, photos } from "@/db/media-schema";
 import { events, guests } from "@/db/schema";
 import { isPremium } from "@/lib/premium";
 import { designFor, type Details } from "@/lib/templates";
@@ -20,13 +20,16 @@ export default async function EventPage({ params, searchParams }: { params: Prom
 
   const design = designFor(event);
   const Template = templates[design.layout] ?? templates.band;
-  const video = (await isPremium(event)) ? (event.theme as { video?: string }).video : undefined;
+  const premium = await isPremium(event);
+  const video = premium ? (event.theme as { video?: string }).video : undefined;
+  const shots = premium ? await db.select({ id: photos.id }).from(photos).where(eq(photos.eventId, event.id)).orderBy(photos.createdAt) : [];
 
   return (
     <Template
       event={event}
       guest={guest}
       video={video}
+      gallery={shots.map((p) => `/photo/${p.id}`)}
       design={design}
       details={event.content as Details}
       when={event.startsAt?.toLocaleString("en-KE", { dateStyle: "full", timeStyle: "short", timeZone: event.timezone })}
