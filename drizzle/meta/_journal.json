@@ -57,6 +57,13 @@
       "when": 1798881225381,
       "tag": "0007_loose_galactus",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1798883934781,
+      "tag": "0008_colossal_tombstone",
+      "breakpoints": true
     }
   ]
 }
