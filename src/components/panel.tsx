@@ -20,6 +20,7 @@ export function EventHeader({ id, title, owner = true }: { id: string; title: st
           <Link href={`${base}/design`}>Design</Link>
           <Link href={`${base}/customise`}>Colours and video</Link>
           <Link href={`${base}/custom`}>Custom theme</Link>
+          <Link href={`${base}/card`}>Invitation card</Link>
           <Link href={`${base}/guests`}>Guests</Link>
           <Link href={`${base}/team`}>Committee</Link>
         </>}
