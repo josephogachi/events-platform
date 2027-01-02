@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { db } from "@/db";
 import { covers } from "@/db/media-schema";
 import { events, guests } from "@/db/schema";
+import { isPremium } from "@/lib/premium";
 import { designFor, type Details } from "@/lib/templates";
 import { templates } from "@/templates";
 
@@ -19,11 +20,13 @@ export default async function EventPage({ params, searchParams }: { params: Prom
 
   const design = designFor(event);
   const Template = templates[design.layout] ?? templates.band;
+  const video = (await isPremium(event)) ? (event.theme as { video?: string }).video : undefined;
 
   return (
     <Template
       event={event}
       guest={guest}
+      video={video}
       design={design}
       details={event.content as Details}
       when={event.startsAt?.toLocaleString("en-KE", { dateStyle: "full", timeStyle: "short", timeZone: event.timezone })}
