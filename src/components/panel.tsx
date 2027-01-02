@@ -17,6 +17,7 @@ export function EventHeader({ id, title, owner = true }: { id: string; title: st
       <nav aria-label="Event sections" className="flex gap-6 overflow-x-auto border-b pb-2">
         {owner && <>
           <Link href={base}>Details</Link>
+          <Link href={`${base}/sections`}>Sections</Link>
           <Link href={`${base}/design`}>Design</Link>
           <Link href={`${base}/customise`}>Colours and video</Link>
           <Link href={`${base}/custom`}>Custom theme</Link>
