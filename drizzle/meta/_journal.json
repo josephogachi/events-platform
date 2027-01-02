@@ -50,6 +50,13 @@
       "when": 1798723144136,
       "tag": "0006_sticky_brother_voodoo",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1798881225381,
+      "tag": "0007_loose_galactus",
+      "breakpoints": true
     }
   ]
 }
