@@ -6,3 +6,10 @@ export const covers = pgTable("covers", {
   data: text().notNull(),
   updatedAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
 });
+
+export const photos = pgTable("photos", {
+  id: uuid().primaryKey().defaultRandom(),
+  eventId: uuid().notNull().references(() => events.id, { onDelete: "cascade" }),
+  data: text().notNull(),
+  createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+});
