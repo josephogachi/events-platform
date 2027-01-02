@@ -25,9 +25,10 @@ export const designs: Design[] = [
 type Look = { layout: Layout; bg: string; accent: string; intro: string };
 
 export function designFor(event: { type: string; theme: unknown }): Look {
-  const saved = event.theme as { design?: string; look?: Look };
+  const saved = event.theme as { design?: string; look?: Look; colors?: { bg: string; accent: string } | null };
   const options = designs.filter((d) => d.type === event.type);
-  return saved.look ?? options.find((d) => d.id === saved.design) ?? options[0];
+  const look = saved.look ?? options.find((d) => d.id === saved.design) ?? options[0];
+  return { ...look, ...saved.colors };
 }
 
 export type Details = { message?: string; venue?: string; mapUrl?: string; story?: string; programme?: string };
