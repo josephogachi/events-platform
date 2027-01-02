@@ -12,6 +12,7 @@ export type TemplateProps = {
   when?: string;
   cover?: string;
   video?: string;
+  gallery: string[];
 };
 
 export function When({ when, details }: TemplateProps) {
@@ -24,7 +25,7 @@ export function When({ when, details }: TemplateProps) {
   );
 }
 
-export function Body({ event, guest, details, video }: TemplateProps) {
+export function Body({ event, guest, details, video, gallery }: TemplateProps) {
   return (
     <>
       {details.message && <p className="mt-8 whitespace-pre-line text-lg leading-relaxed">{details.message}</p>}
@@ -33,6 +34,11 @@ export function Body({ event, guest, details, video }: TemplateProps) {
           <h2 className="display text-2xl">{categories[event.type].about}</h2>
           <p className="mt-4 whitespace-pre-line leading-relaxed">{details.story}</p>
         </section>
+      )}
+      {gallery.length > 0 && (
+        <div className="mt-12 grid grid-cols-2 gap-3 sm:grid-cols-3">
+          {gallery.map((src, i) => <img key={src} className="aspect-square w-full rounded-xl object-cover" src={src} alt={`${event.title}, photo ${i + 1}`} loading="lazy" />)}
+        </div>
       )}
       {video && (
         <iframe className="mt-12 aspect-video w-full rounded-2xl" src={`https://www.youtube-nocookie.com/embed/${video}`} title="Event video" allow="encrypted-media; picture-in-picture; fullscreen" />
